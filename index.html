@@ -17,6 +17,11 @@
 <style>
   <link rel="canonical" href="https://cekwatt.web.id/">
 * { box-sizing: border-box; }
+  *,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
 body {
   margin: 0; padding: 20px; font-family: Arial, sans-serif;
   background: #f1f5f9; color: #1e293b;
@@ -57,7 +62,22 @@ select, input {
   border: 0; background: #fee2e2; color: #b91c1c;
   padding: 7px 10px; border-radius: 7px; cursor: pointer;
 }
-.appliance-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.appliance-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  min-width: 0;
+}
+
+.appliance-grid > * {
+  min-width: 0;
+}
+
+.appliance-grid input,
+.appliance-grid select {
+  width: 100%;
+  min-width: 0;
+}
 .appliance-grid label { font-size: 12px; }
 .appliance-grid input { margin-top: 5px; }
 button {
@@ -107,9 +127,18 @@ button {
 footer { text-align: center; color: #475569; font-size: 12px; padding: 10px; }
 @media(max-width: 520px) {
   body { padding: 12px; }
-  .appliance-grid { grid-template-columns: 1fr 1fr; }
+
+  .appliance-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
   header h1 { font-size: 21px; }
-  .ranking-heading { align-items: flex-start; flex-direction: column; gap: 4px; }
+
+  .ranking-heading {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 4px;
+  }
 }
   #rmDetails {
   background: #f8fafc;
