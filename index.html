@@ -15,6 +15,14 @@
 <title>CekWatt — Kalkulator Listrik Rumah</title>
   <meta name="description" content="Hitung estimasi biaya listrik rumah dengan CekWatt. Simulasikan pemakaian listrik, cek konsumsi tiap alat, dan temukan peluang penghematan listrik.">
   <link rel="canonical" href="https://cekwatt.web.id/">
+  <meta name="robots" content="index,follow">
+  <meta name="theme-color" content="#064e48">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="CekWatt">
+  <meta property="og:title" content="CekWatt — Kalkulator Listrik Rumah">
+  <meta property="og:description" content="Hitung estimasi konsumsi dan biaya listrik rumah berdasarkan daya serta lama pemakaian peralatan.">
+  <meta property="og:url" content="https://cekwatt.web.id/">
+  <meta name="twitter:card" content="summary">
   <style>
 * { box-sizing: border-box; }
   *,
@@ -317,18 +325,6 @@ footer { text-align: center; color: #475569; font-size: 12px; padding: 10px; }
   </div>
 </section>
 </main>
-<footer>CEKWATT · Alat bantu estimasi listrik rumah tangga
-<p>
-  <a href="biaya-listrik-tv.html" style="color:#0f6670;text-decoration:none;">
-    Artikel: Berapa Biaya Listrik TV per Bulan?
-  </a>
-</p>
-  <p>
-  <a href="biaya-listrik-pompa-air.html" style="color:#0f6670;text-decoration:none;">
-    Artikel: Berapa Biaya Listrik Pompa Air per Bulan?
-  </a>
-</p>
-</footer>
 </div>
 
 <script>
@@ -353,6 +349,16 @@ function rupiah(value) {
   return new Intl.NumberFormat("id-ID", {
     style: "currency", currency: "IDR", maximumFractionDigits: 0
   }).format(value);
+}
+
+function escapeHTML(value) {
+  return String(value).replace(/[&<>"']/g, character => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#39;"
+  })[character]);
 }
 const electricityTariffs = {
   "450_subsidy": {
@@ -831,6 +837,22 @@ if (select.value === "custom") {
   }
 
   const durationHours = hours + (minutes / 60);
+  const periodHours = frequencyPeriod === "day"
+    ? 24
+    : frequencyPeriod === "week"
+      ? 24 * 7
+      : 24 * 30;
+
+  if (durationHours * frequency > periodHours) {
+    const periodLabel = frequencyPeriod === "day"
+      ? "sehari"
+      : frequencyPeriod === "week"
+        ? "seminggu"
+        : "30 hari";
+    alert(`Total durasi pemakaian per ${periodLabel} tidak boleh melebihi ${periodHours} jam untuk satu peralatan.`);
+    return;
+  }
+
   const perPeriod =
     (watt * quantity * durationHours * monthlyUses) / 1000;
 
@@ -935,7 +957,7 @@ if (paymentType === "postpaid" && electricityTariffs[tariffCode]?.postpaidBlocks
     return `
       <div class="ranking-item">
         <div class="ranking-heading">
-          <strong>${index + 1}. ${item.name} (${item.quantity} unit)</strong>
+          <strong>${index + 1}. ${escapeHTML(item.name)} (${item.quantity} unit)</strong>
           <span class="ranking-meta">${item.perPeriod.toFixed(2)} kWh · ${percent.toFixed(1)}%</span>
         </div>
         <div class="bar-track"><div class="bar-fill" style="width:${Math.min(100, percent)}%"></div></div>
@@ -948,7 +970,7 @@ if (paymentType === "postpaid" && electricityTariffs[tariffCode]?.postpaidBlocks
 const detailsHTML = sorted.map(item => `
   <div class="ranking-item">
     <div class="ranking-heading">
-      <strong>${item.name}</strong>
+      <strong>${escapeHTML(item.name)}</strong>
       <strong>${rupiah(item.cost)} / 30 hari</strong>
     </div>
 
@@ -978,7 +1000,7 @@ const savingInputsHTML = items.map((item, index) => `
     data-original-minutes="${item.hours * 60 + item.minutes}">
 
     <div class="ranking-heading">
-      <strong>${item.name} (${item.quantity} unit)</strong>
+      <strong>${escapeHTML(item.name)} (${item.quantity} unit)</strong>
       <span class="ranking-meta">
         Durasi awal ${item.minutes} menit ${item.hours} jam per penggunaan
       </span>
@@ -1043,17 +1065,16 @@ updateTariff();
 <p><strong>CEKWATT</strong></p>
 <p>Kenali pemakaian listrik, kendalikan biaya rumah.</p>
 <p>
-  <a href="tentang.html" style="color:#0f6670;text-decoration:none;">
-    Tentang Kami
-  </a>
+  <a href="tentang.html" style="color:#0f6670;text-decoration:none;">Tentang Kami</a>
   &nbsp; | &nbsp;
-  <a href="https://cekwatt.blogspot.com/" style="color:#0f6670;text-decoration:none;">
-    Artikel &amp; Tips
-  </a>
+  <a href="https://cekwatt.blogspot.com/" style="color:#0f6670;text-decoration:none;">Artikel &amp; Tips</a>
   &nbsp; | &nbsp;
-  <a href="privasi.html" style="color:#0f6670;text-decoration:none;">
-    Kebijakan Privasi
-  </a>
+  <a href="privasi.html" style="color:#0f6670;text-decoration:none;">Kebijakan Privasi</a>
+</p>
+<p>
+  <a href="biaya-listrik-tv.html" style="color:#0f6670;text-decoration:none;">Biaya Listrik TV</a>
+  &nbsp; | &nbsp;
+  <a href="biaya-listrik-pompa-air.html" style="color:#0f6670;text-decoration:none;">Biaya Listrik Pompa Air</a>
 </p>
 <p>© 2026 CekWatt. Semua hak dilindungi.</p>
 </footer>
